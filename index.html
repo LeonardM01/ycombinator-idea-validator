@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IdeaValidator — YC-Inspired Startup Idea Scoring</title>
+  <style>
+    :root {
+      --bg: #f6f2eb;
+      --panel: rgba(255,255,255,.82);
+      --panel-solid: #fffdfa;
+      --ink: #151412;
+      --muted: #6b6358;
+      --line: #e6dccd;
+      --orange: #ff5a1f;
+      --orange-dark: #d94412;
+      --green: #18a058;
+      --yellow: #d69b00;
+      --red: #d94b3d;
+      --blue: #3457d5;
+      --shadow: 0 24px 70px rgba(70, 45, 18, .14);
+      --radius: 28px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(255,90,31,.22), transparent 33rem),
+        radial-gradient(circle at bottom right, rgba(52,87,213,.10), transparent 34rem),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    button, input, textarea, select { font: inherit; }
+    .shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 56px; }
+    header { display: flex; justify-content: space-between; gap: 24px; align-items: center; margin-bottom: 26px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .mark { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--ink); color: white; font-weight: 900; box-shadow: var(--shadow); }
+    .eyebrow { margin: 0 0 4px; color: var(--orange-dark); text-transform: uppercase; letter-spacing: .12em; font-size: 12px; font-weight: 800; }
+    h1 { margin: 0; font-size: clamp(32px, 5vw, 62px); line-height: .94; letter-spacing: -.055em; max-width: 780px; }
+    .lede { color: var(--muted); font-size: 18px; line-height: 1.6; max-width: 690px; margin: 18px 0 0; }
+    .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 22px; align-items: stretch; margin-bottom: 22px; }
+    .card { background: var(--panel); backdrop-filter: blur(18px); border: 1px solid rgba(230,220,205,.9); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .hero-main, .score-card, .wizard, .report-card { padding: 30px; }
+    .score-card { background: #151412; color: white; position: relative; overflow: hidden; }
+    .score-card:before { content:""; position:absolute; inset:-80px -120px auto auto; width:260px; height:260px; border-radius:50%; background:rgba(255,90,31,.45); filter: blur(18px); }
+    .score-inner { position: relative; }
+    .score-big { font-size: 76px; font-weight: 900; letter-spacing: -.08em; margin: 8px 0; }
+    .grade { display: inline-flex; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.12); color: #ffe7dc; font-weight: 800; }
+    .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
+    .mini { padding: 12px; border-radius: 18px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); }
+    .mini b { display:block; font-size: 22px; }
+    .mini span { color: rgba(255,255,255,.72); font-size: 12px; }
+    .wizard { display: grid; grid-template-columns: 270px 1fr; gap: 26px; }
+    .steps { display: flex; flex-direction: column; gap: 10px; }
+    .step-btn { border: 1px solid var(--line); background: rgba(255,255,255,.65); border-radius: 18px; padding: 14px; text-align: left; cursor: pointer; color: var(--muted); transition: .2s ease; }
+    .step-btn.active { background: var(--ink); color: white; border-color: var(--ink); transform: translateX(4px); }
+    .step-btn.done { color: var(--ink); }
+    .step-btn small { display:block; opacity:.7; margin-top:3px; }
+    .progress { height: 10px; background: #eadfce; border-radius: 999px; overflow: hidden; margin: 18px 0 0; }
+    .progress > div { height: 100%; background: linear-gradient(90deg, var(--orange), #ff9d42); width: 0%; transition: .3s; }
+    .panel h2 { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.04em; margin: 0 0 8px; }
+    .hint { color: var(--muted); line-height: 1.55; margin: 0 0 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .field { margin-bottom: 18px; }
+    label { display: block; font-weight: 800; margin-bottom: 8px; }
+    textarea, input[type="text"] { width: 100%; border: 1px solid var(--line); border-radius: 16px; padding: 14px 15px; background: rgba(255,255,255,.84); color: var(--ink); outline: none; transition: .2s; }
+    textarea { min-height: 106px; resize: vertical; }
+    textarea:focus, input:focus { border-color: var(--orange); box-shadow: 0 0 0 4px rgba(255,90,31,.12); }
+    .range-row { display: grid; grid-template-columns: 1fr 48px; gap: 14px; align-items: center; }
+    input[type="range"] { width: 100%; accent-color: var(--orange); }
+    .range-value { height: 42px; border-radius: 14px; background: #fff5ec; color: var(--orange-dark); display:grid; place-items:center; font-weight:900; }
+    .choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .choice { border: 1px solid var(--line); border-radius: 16px; padding: 12px; cursor: pointer; background: rgba(255,255,255,.7); }
+    .choice input { margin-right: 8px; }
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 26px; }
+    .btn { border: 0; border-radius: 999px; padding: 13px 18px; font-weight: 900; cursor: pointer; transition: .2s ease; display:inline-flex; align-items:center; gap:8px; }
+    .btn.primary { background: var(--orange); color: white; box-shadow: 0 12px 24px rgba(255,90,31,.25); }
+    .btn.secondary { background: #eee3d2; color: var(--ink); }
+    .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+    .btn:hover { transform: translateY(-1px); }
+    .bars { display:grid; gap: 13px; margin: 18px 0; }
+    .bar-row { display:grid; grid-template-columns: 110px 1fr 42px; gap: 12px; align-items:center; font-size: 14px; color: var(--muted); }
+    .bar { height: 12px; background: #eadfce; border-radius: 999px; overflow:hidden; }
+    .bar > div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--orange), #ffbe62); }
+    .pill-row { display:flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .pill { padding: 9px 12px; border-radius:999px; font-weight:800; font-size: 13px; background:#f0e6d8; color:#5c4d3b; }
+    .pill.good { background: #e7f6ed; color: #0c7840; }
+    .pill.warn { background: #fff0cf; color: #996800; }
+    .pill.bad { background: #ffe1dc; color: #b83225; }
+    .report-card { margin-top: 22px; display:none; }
+    .report-grid { display:grid; grid-template-columns: .9fr 1.1fr; gap: 24px; }
+    .report-box { background: rgba(255,255,255,.7); border:1px solid var(--line); border-radius: 22px; padding: 20px; }
+    .report-box h3 { margin: 0 0 12px; font-size: 20px; }
+    ul.clean { margin: 0; padding-left: 20px; color: var(--muted); line-height: 1.6; }
+    .quote { border-left: 4px solid var(--orange); padding: 10px 0 10px 16px; color: var(--muted); margin-top: 18px; }
+    .hidden { display:none; }
+    footer { color: var(--muted); margin-top: 18px; font-size: 13px; text-align:center; }
+    @media (max-width: 880px) {
+      header, .hero, .wizard, .report-grid, .form-grid { grid-template-columns: 1fr; display:grid; }
+      .mini-grid, .choice-grid { grid-template-columns: 1fr; }
+      .steps { flex-direction: row; overflow:auto; padding-bottom: 6px; }
+      .step-btn { min-width: 190px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark">IV</div>
+        <div><p class="eyebrow">YC-inspired validator</p><strong>IdeaValidator</strong></div>
+      </div>
+      <button class="btn ghost" id="resetBtn">Reset idea</button>
+    </header>
+
+    <section class="hero">
+      <div class="card hero-main">
+        <p class="eyebrow">Problem first. Evidence over vibes.</p>
+        <h1>Stress-test your startup idea before it eats your next decade.</h1>
+        <p class="lede">A focused wizard based on Jared Friedman's Startup School framework: avoid SISPs, spot tar pits, evaluate founder-market fit, and leave with a practical validation report.</p>
+        <div class="progress" aria-label="Wizard progress"><div id="progressBar"></div></div>
+      </div>
+      <aside class="card score-card">
+        <div class="score-inner">
+          <span class="grade" id="gradeText">Not scored yet</span>
+          <div class="score-big"><span id="scoreText">—</span></div>
+          <p class="hint" style="color:rgba(255,255,255,.75)">Live score updates as you answer. It is directional, not destiny.</p>
+          <div class="mini-grid">
+            <div class="mini"><b id="sispMini">—</b><span>SISP risk</span></div>
+            <div class="mini"><b id="tarMini">—</b><span>Tar pit risk</span></div>
+            <div class="mini"><b id="qualityMini">0/3</b><span>Good qualities</span></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <main class="card wizard">
+      <nav class="steps" id="steps"></nav>
+      <section class="panel" id="panel"></section>
+    </main>
+
+    <section class="card report-card" id="reportCard">
+      <div id="reportContent"></div>
+    </section>
+    <footer>Built from YC Startup School principles. Use the report as a prompt to talk to customers, not as permission to skip them.</footer>
+  </div>
+
+<script>
+const steps = [
+  { title: 'Idea Basics', sub: 'Name the problem', render: basicsStep },
+  { title: 'Problem Fit', sub: 'Acuteness & SISP', render: problemStep },
+  { title: 'Market & Timing', sub: 'Size, now, proxies', render: marketStep },
+  { title: 'Founder Fit', sub: 'Advantage & stamina', render: founderStep },
+  { title: 'Insight & Risks', sub: 'Differentiation & traps', render: insightStep },
+  { title: 'Validation Report', sub: 'Grade and next moves', render: reportStep }
+];
+const defaults = {
+  ideaName:'', customer:'', problem:'', solution:'', origin:'problem',
+  problemClarity:5, customerSpecificity:5, acuteness:5, frequency:5,
+  marketSize:5, competition:5, timing:5, proxies:5,
+  expertise:5, personalNeed:5, tenYears:5, advantage:5,
+  insight:5, adoptionFriction:5, structuralRisk:5, solutionPlausibility:5,
+  competitors:'', recentChange:'', unfair:'', whyNow:'', risks:'', insightText:''
+};
+let state = { ...defaults, ...(JSON.parse(localStorage.getItem('ideaValidator') || '{}')) };
+let current = Number(localStorage.getItem('ideaValidatorStep') || 0);
+
+function save(){ localStorage.setItem('ideaValidator', JSON.stringify(state)); localStorage.setItem('ideaValidatorStep', current); updateScore(); }
+function setVal(key, val){ state[key] = val; save(); }
+function input(key, placeholder='', rows=3){ return `<textarea rows="${rows}" placeholder="${placeholder}" oninput="setVal('${key}', this.value)">${escapeHtml(state[key]||'')}</textarea>`; }
+function text(key, placeholder=''){ return `<input type="text" value="${escapeHtml(state[key]||'')}" placeholder="${placeholder}" oninput="setVal('${key}', this.value)">`; }
+function slider(key, label, low='Weak', high='Strong') { return `<div class="field"><label>${label}</label><div class="range-row"><input type="range" min="0" max="10" value="${state[key]}" oninput="setVal('${key}', Number(this.value)); this.nextElementSibling.textContent=this.value"><div class="range-value">${state[key]}</div></div><div class="hint" style="font-size:13px;margin:6px 0 0">${low} → ${high}</div></div>`; }
+function radioOrigin(){ return `<div class="field"><label>Where did the idea start?</label><div class="choice-grid">${[['problem','A painful problem'],['solution','A solution or feature'],['trend','A technology/trend']].map(([v,l])=>`<label class="choice"><input type="radio" name="origin" ${state.origin===v?'checked':''} onchange="setVal('origin','${v}')">${l}</label>`).join('')}</div></div>`; }
+
+function basicsStep(){ return `<h2>Start with the problem.</h2><p class="hint">Jared's biggest warning: do not begin with a shiny solution and hunt for a problem later.</p><div class="form-grid"><div class="field"><label>Idea name</label>${text('ideaName','e.g. ClinicOps Copilot')}</div><div class="field"><label>First customer segment</label>${text('customer','e.g. 2-10 doctor clinics')}</div></div><div class="field"><label>What exact problem are you solving?</label>${input('problem','Describe the painful workflow, not the product.',4)}</div><div class="field"><label>What is your current solution hypothesis?</label>${input('solution','Keep it provisional. The problem matters more.',3)}</div>${radioOrigin()}`; }
+function problemStep(){ return `<h2>How real and acute is the problem?</h2><p class="hint">Strong ideas usually begin with a specific customer and a painful, frequent problem.</p><div class="form-grid">${slider('problemClarity','Problem clarity','Vague','Crystal clear')}${slider('customerSpecificity','Customer specificity','Everyone','Narrow beachhead')}${slider('acuteness','Problem acuteness','Annoyance','Hair-on-fire')}${slider('frequency','Frequency','Rare','Daily/weekly')}</div>`; }
+function marketStep(){ return `<h2>Could it become big, and why now?</h2><p class="hint">Competition is often a good sign. The question is what incumbents or substitutes are missing.</p><div class="form-grid">${slider('marketSize','Potential market size','Niche forever','Could be huge')}${slider('competition','Competitive evidence','No evidence','Strong but flawed incumbents')}${slider('timing','Why now strength','No change','Newly possible/necessary')}${slider('proxies','Proxy evidence','No proxies','Clear analogs elsewhere')}</div><div class="field"><label>Competitors, substitutes, or proxy companies</label>${input('competitors','List existing solutions, adjacent winners, or successful companies in other markets.',3)}</div><div class="field"><label>What recently changed?</label>${input('recentChange','Technology, regulation, platform, behavior, cost curve, crisis, workflow shift...',3)}</div>`; }
+function founderStep(){ return `<h2>Are you the right founder for this?</h2><p class="hint">Founder-market fit can turn an ordinary-looking starting point into an unfair one.</p><div class="form-grid">${slider('expertise','Domain expertise','Outsider','Deep insider')}${slider('personalNeed','Personal need','For strangers','I need this too')}${slider('tenYears','10-year motivation','Would quit quickly','Would persist')}${slider('advantage','Unfair advantage','None yet','Hard to copy')}</div><div class="field"><label>What do you know or have that others do not?</label>${input('unfair','Experience, distribution, data, relationships, taste, technical edge...',4)}</div>`; }
+function insightStep(){ return `<h2>What is your non-obvious insight?</h2><p class="hint">Great starting points often contain a belief competitors missed. Tar pits look obvious but hide structural traps.</p><div class="form-grid">${slider('insight','New insight strength','Commodity idea','Sharp contrarian insight')}${slider('solutionPlausibility','Solution plausibility','Unclear','Plausible')}${slider('adoptionFriction','Adoption friction','Low','High')}${slider('structuralRisk','Structural trap risk','Low','High')}</div><div class="field"><label>Your core insight</label>${input('insightText','What do you believe that incumbents, observers, or customers underestimate?',4)}</div><div class="field"><label>Structural risks or reasons others failed</label>${input('risks','Incentives, trust, sales cycles, regulation, behavior change, low willingness to pay...',4)}</div>`; }
+function reportStep(){ renderReport(); return `<h2>Your validation report is ready.</h2><p class="hint">Use this as a sharper hypothesis for customer discovery.</p><div class="nav" style="justify-content:flex-start"><button class="btn primary" onclick="downloadReport()">Download Markdown</button><button class="btn secondary" onclick="copyReport()">Copy report</button><button class="btn ghost" onclick="window.print()">Print</button></div><div class="quote">Best next step: show the problem statement to five target customers before polishing the solution.</div>`; }
+
+function scores(){
+  const problemFirst = state.origin === 'problem' ? 10 : state.origin === 'solution' ? 2 : 4;
+  const problem = avg(state.problemClarity, state.customerSpecificity, state.acuteness, state.frequency, problemFirst);
+  const market = avg(state.marketSize, state.competition, state.proxies);
+  const timing = Number(state.timing);
+  const founder = avg(state.expertise, state.personalNeed, state.tenYears, state.advantage);
+  const insight = avg(state.insight, 10 - state.structuralRisk * .35, 10 - state.adoptionFriction * .25);
+  const overall = Math.round(problem*3 + market*2 + timing*1.5 + founder*2 + insight*1.5);
+  const sispRisk = Math.round(avg(10-problemFirst, 10-state.problemClarity, 10-state.customerSpecificity, 10-state.acuteness, 10-state.insight));
+  const tarRisk = Math.round(avg(state.problemClarity, state.solutionPlausibility, state.structuralRisk, state.adoptionFriction, Math.max(0, 8-state.competition)));
+  const qualities = [state.marketSize>=7 || state.proxies>=7, avg(state.expertise,state.advantage,state.personalNeed)>=7, avg(state.problemClarity,state.acuteness,state.insight)>=7];
+  return { problem, market, timing, founder, insight, overall, sispRisk, tarRisk, qualities };
+}
+function avg(...nums){ return nums.map(Number).reduce((a,b)=>a+b,0)/nums.length; }
+function grade(score){ if(score>=85) return 'Strong starting point'; if(score>=70) return 'Promising, validate deeply'; if(score>=55) return 'Needs sharper evidence'; if(score>=40) return 'Risky starting point'; return 'Rework before pursuing'; }
+function riskLabel(n){ return n>=7?'High':n>=4?'Medium':'Low'; }
+function escapeHtml(str){ return String(str||'').replace(/[&<>'"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+
+function recommendations(sc){
+ const rec=[];
+ if(sc.problem<7) rec.push('Narrow the customer and rewrite the idea as a painful problem statement.');
+ if(sc.sispRisk>=6) rec.push('Pause solution design and prove the problem exists with customer interviews.');
+ if(sc.market<6) rec.push('Find large incumbents, adjacent winners, or proxy companies that prove the market can matter.');
+ if(sc.timing<6) rec.push('Identify what changed recently that makes this possible or necessary now.');
+ if(sc.founder<6) rec.push('Increase founder-market fit through domain research, advisors, or a cofounder with insider expertise.');
+ if(sc.insight<6) rec.push('State the non-obvious belief that competitors or observers are missing.');
+ if(sc.tarRisk>=7) rec.push('Investigate structural traps: incentives, regulation, trust, sales cycles, and willingness to pay.');
+ if(!rec.length) rec.push('Move from desk validation to five concrete customer conversations this week.');
+ return rec;
+}
+function strengths(sc){
+ const out=[];
+ if(sc.problem>=7) out.push('Specific and painful problem foundation.');
+ if(sc.market>=7) out.push('Market or proxy evidence suggests meaningful upside.');
+ if(sc.timing>=7) out.push('Clear why-now catalyst.');
+ if(sc.founder>=7) out.push('Strong founder-market fit or unfair advantage.');
+ if(sc.insight>=7) out.push('Differentiated insight beyond a generic variant.');
+ return out.length?out:['No dimension is clearly strong yet; treat this as an early hypothesis.'];
+}
+function reportMarkdown(){
+ const sc=scores();
+ return `# IdeaValidator Report: ${state.ideaName || 'Untitled idea'}\n\nOverall score: ${sc.overall}/100 — ${grade(sc.overall)}\n\n## Idea\n- Customer: ${state.customer || 'Not specified'}\n- Problem: ${state.problem || 'Not specified'}\n- Solution hypothesis: ${state.solution || 'Not specified'}\n\n## Dimension Scores\n- Problem: ${Math.round(sc.problem*10)}/100\n- Market: ${Math.round(sc.market*10)}/100\n- Timing: ${Math.round(sc.timing*10)}/100\n- Founder Fit: ${Math.round(sc.founder*10)}/100\n- Insight: ${Math.round(sc.insight*10)}/100\n\n## Flags\n- SISP risk: ${riskLabel(sc.sispRisk)}\n- Tar pit risk: ${riskLabel(sc.tarRisk)}\n- Good startup idea qualities: ${sc.qualities.filter(Boolean).length}/3\n\n## Strengths\n${strengths(sc).map(x=>`- ${x}`).join('\n')}\n\n## Recommendations\n${recommendations(sc).map(x=>`- ${x}`).join('\n')}\n\n## Notes\n- Competitors/proxies: ${state.competitors || 'Not specified'}\n- Recent change: ${state.recentChange || 'Not specified'}\n- Unfair advantage: ${state.unfair || 'Not specified'}\n- Core insight: ${state.insightText || 'Not specified'}\n- Risks: ${state.risks || 'Not specified'}\n`;
+}
+function renderReport(){
+ const sc=scores(), dims=[['Problem',sc.problem],['Market',sc.market],['Timing',sc.timing],['Founder Fit',sc.founder],['Insight',sc.insight]];
+ document.getElementById('reportCard').style.display='block';
+ document.getElementById('reportContent').innerHTML = `<div class="report-grid"><div class="report-box"><p class="eyebrow">Final grade</p><div class="score-big" style="font-size:64px">${sc.overall}</div><h2>${grade(sc.overall)}</h2><div class="pill-row"><span class="pill ${sc.sispRisk>=7?'bad':sc.sispRisk>=4?'warn':'good'}">SISP: ${riskLabel(sc.sispRisk)}</span><span class="pill ${sc.tarRisk>=7?'bad':sc.tarRisk>=4?'warn':'good'}">Tar pit: ${riskLabel(sc.tarRisk)}</span><span class="pill ${sc.qualities.filter(Boolean).length>=2?'good':'warn'}">Qualities: ${sc.qualities.filter(Boolean).length}/3</span></div></div><div class="report-box"><h3>Dimension scores</h3><div class="bars">${dims.map(([n,v])=>`<div class="bar-row"><strong>${n}</strong><div class="bar"><div style="width:${v*10}%"></div></div><b>${Math.round(v*10)}</b></div>`).join('')}</div></div></div><div class="report-grid" style="margin-top:24px"><div class="report-box"><h3>Strengths</h3><ul class="clean">${strengths(sc).map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="report-box"><h3>Recommended improvements</h3><ul class="clean">${recommendations(sc).map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`;
+}
+function render(){
+ document.getElementById('steps').innerHTML = steps.map((s,i)=>`<button class="step-btn ${i===current?'active':''} ${i<current?'done':''}" onclick="current=${i}; save(); render();"><strong>${i+1}. ${s.title}</strong><small>${s.sub}</small></button>`).join('');
+ document.getElementById('panel').innerHTML = steps[current].render() + `<div class="nav"><button class="btn secondary" ${current===0?'disabled':''} onclick="current=Math.max(0,current-1); save(); render();">Back</button><button class="btn primary" onclick="current=Math.min(steps.length-1,current+1); save(); render(); window.scrollTo({top:0,behavior:'smooth'});">${current===steps.length-1?'Review again':'Continue'}</button></div>`;
+ document.getElementById('progressBar').style.width = `${(current)/(steps.length-1)*100}%`;
+ if(current!==steps.length-1) document.getElementById('reportCard').style.display='none';
+ updateScore();
+}
+function updateScore(){
+ const sc=scores();
+ document.getElementById('scoreText').textContent = sc.overall || '—';
+ document.getElementById('gradeText').textContent = grade(sc.overall);
+ document.getElementById('sispMini').textContent = riskLabel(sc.sispRisk);
+ document.getElementById('tarMini').textContent = riskLabel(sc.tarRisk);
+ document.getElementById('qualityMini').textContent = `${sc.qualities.filter(Boolean).length}/3`;
+}
+function downloadReport(){ const blob=new Blob([reportMarkdown()],{type:'text/markdown'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${(state.ideaName||'idea').toLowerCase().replace(/[^a-z0-9]+/g,'-')}-validation-report.md`; a.click(); URL.revokeObjectURL(a.href); }
+async function copyReport(){ await navigator.clipboard.writeText(reportMarkdown()); alert('Report copied to clipboard.'); }
+document.getElementById('resetBtn').onclick=()=>{ if(confirm('Reset all answers?')){ state={...defaults}; current=0; localStorage.removeItem('ideaValidator'); localStorage.removeItem('ideaValidatorStep'); render(); }};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.clicky-preview.log
+.clicky-preview.pid
+.DS_Store
+node_modules/
+.vercel
